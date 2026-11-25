@@ -11,6 +11,9 @@ set_property(CACHE LSGPU_VENDOR PROPERTY STRINGS AMD NVIDIA)
 #
 # Require vendor include path
 #
+if (LSGPU_VENDOR STREQUAL "NVIDIA" AND (NOT DEFINED LSGPU_VENDOR_INCLUDE_DIR OR LSGPU_VENDOR_INCLUDE_DIR STREQUAL ""))
+    set(LSGPU_VENDOR_INCLUDE_DIR "${CMAKE_CURRENT_SOURCE_DIR}/src")
+endif()
 if (NOT DEFINED LSGPU_VENDOR_INCLUDE_DIR OR LSGPU_VENDOR_INCLUDE_DIR STREQUAL "")
     message(FATAL_ERROR
         "You must set LSGPU_VENDOR_INCLUDE_DIR with:\n"
@@ -26,8 +29,11 @@ if (LSGPU_VENDOR STREQUAL "AMD")
     set(LSGPU_QUERY_SOURCES      src/amd/lsgpu_amd_query.c)
     set(LSGPU_COMPILE_DEFINITION __LSGPU_VENDOR_AMD__)
 elseif (LSGPU_VENDOR STREQUAL "NVIDIA")
+    # The CUDA driver is loaded at run time (dlopen): no CUDA header nor library is
+    # needed at build time.
+    set(LSGPU_UTILS_SOURCES      src/nvidia/lsgpu_nvidia_utils.c)
+    set(LSGPU_QUERY_SOURCES      src/nvidia/lsgpu_nvidia_query.c)
     set(LSGPU_COMPILE_DEFINITION __LSGPU_VENDOR_NVIDIA__)
-    message(FATAL_ERROR "NVIDIA support is not yet implemented.")
 else()
     message(FATAL_ERROR "Invalid LSGPU_VENDOR. Must be AMD or NVIDIA.")
 endif()
@@ -44,6 +50,7 @@ target_compile_definitions(lsgpu_utils PUBLIC ${LSGPU_COMPILE_DEFINITION})
 
 
 add_library(lsgpu_query STATIC ${LSGPU_QUERY_SOURCES})
+target_link_libraries(lsgpu_query PUBLIC ${CMAKE_DL_LIBS})
 target_include_directories(lsgpu_query PUBLIC 
     ${LSGPU_VENDOR_INCLUDE_DIR}
     ${CMAKE_CURRENT_SOURCE_DIR}/src
@@ -71,7 +78,7 @@ if (LSGPU_BUILD_CLI)
     if (LSGPU_VENDOR STREQUAL "AMD")
         target_link_libraries(${PROJECT_NAME} PRIVATE hsa-runtime64)
     elseif (LSGPU_VENDOR STREQUAL "NVIDIA")
-        message(FATAL_ERROR "NVIDIA support is not yet implemented.")
+        target_link_libraries(${PROJECT_NAME} PRIVATE ${CMAKE_DL_LIBS})
     endif()
 endif()
 
