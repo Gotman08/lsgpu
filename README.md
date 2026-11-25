@@ -15,8 +15,11 @@ LSGPU is a utility for querying GPU device information. It provides a C library 
 ### AMD
 AMD GPU support is fully implemented using the HSA (Heterogeneous System Architecture) API. The library queries AMD GPUs through the HSA runtime environment.
 
-### NVIDIA (Not Yet Implemented)
-NVIDIA GPU support is planned but not yet implemented. The project structure includes placeholders for NVIDIA support, but the actual implementation is pending.
+### NVIDIA
+NVIDIA GPU support queries the CUDA driver API (`cuDeviceGetAttribute`, `cuDeviceGetName`,
+`cuDeviceTotalMem`, `cuDeviceGetUuid`...). `libcuda.so` is loaded at run time with `dlopen`, so no
+CUDA header or library is needed at build time and every GPU generation exposed by the installed
+driver is reported (Kepler to Blackwell architecture names).
 
 ## Building
 
@@ -40,10 +43,8 @@ cmake -DLSGPU_VENDOR=AMD \
        -DLSGPU_VENDOR_INCLUDE_DIR=/path/to/rocm/include \
        ..
 
-# For NVIDIA GPU support (not yet implemented)
-# cmake -DLSGPU_VENDOR=NVIDIA \
-#        -DLSGPU_VENDOR_INCLUDE_DIR=/path/to/cuda/include \
-#        ..
+# For NVIDIA GPU support (no CUDA header needed, the driver is loaded at run time)
+cmake -DLSGPU_VENDOR=NVIDIA ..
 
 make
 ```
