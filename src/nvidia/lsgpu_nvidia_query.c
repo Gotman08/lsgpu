@@ -240,7 +240,14 @@ int lsgpu_query_gpus_data(lsgpu_gpu_list_t* gpu_list)
         if (cu.cuDeviceGet(&dev, i) != 0) continue;
         struct lsgpu_gpu_data_s* g = NULL;
         lsgpu_create_gpu_data(&g);
-        if (!g) return -1;
+        if (!g) {
+            for (size_t k = 0; k < gpu_list->count; k++)
+                lsgpu_destroy_gpu_data(gpu_list->entries[k]);
+            free(gpu_list->entries);
+            gpu_list->entries = NULL;
+            gpu_list->count = 0;
+            return -1;
+        }
         fill_device(g, i, dev);
         gpu_list->entries[gpu_list->count++] = g;
     }
