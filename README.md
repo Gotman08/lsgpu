@@ -107,6 +107,6 @@ The Lua wrapper (`lsgpu_wrapper_lua.c`) exposes GPU device information to Lua sc
 - `src/lsgpu_cli.c` - CLI Source
 - `src/lsgpu.c` - Common functionality
 - `src/amd/` - AMD/HSA implementation
-- `src/nvidia/` - NVIDIA implementation (placeholder)
+- `src/nvidia/` - NVIDIA implementation (CUDA driver API, loaded with dlopen)
 - `lua/` - Lua language bindings
 
